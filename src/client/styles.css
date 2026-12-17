@@ -1,0 +1,1773 @@
+/* Secret Santa — direction « objet imprimé » :
+   affiche, carte de vœux, registre. Aplats francs, filets, tampons.
+   Aucun dégradé, aucune ombre douce, coins quasi droits. */
+
+:root {
+  --paper: #f4efe3;
+  --paper-deep: #e9e0c9;
+  --paper-white: #faf6ec;
+  --ink: #1c2b21;
+  --pine: #14261a;
+  --pine-soft: #1e3a28;
+  --red: #a62b25;
+  --red-dark: #8a211c;
+  --ochre: #b07d24;
+  --muted: #55624f;
+  --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --mono: 'IBM Plex Mono', 'Courier New', Courier, monospace;
+  /* Étoiles et points de neige imprimés, comme un papier cadeau ancien */
+  --star-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M28 13 L31.2 24.8 L43 28 L31.2 31.2 L28 43 L24.8 31.2 L13 28 L24.8 24.8 Z' fill='none' stroke='%23b07d24' stroke-opacity='0.4'/%3E%3Ccircle cx='28' cy='28' r='1.5' fill='%23a62b25' fill-opacity='0.55'/%3E%3Ccircle cx='7' cy='11' r='1.7' fill='%23f4efe3' fill-opacity='0.5'/%3E%3Ccircle cx='49' cy='7' r='1.2' fill='%23f4efe3' fill-opacity='0.4'/%3E%3Ccircle cx='47' cy='47' r='1.6' fill='%23f4efe3' fill-opacity='0.45'/%3E%3Ccircle cx='10' cy='49' r='1.1' fill='%23f4efe3' fill-opacity='0.35'/%3E%3C/svg%3E");
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 17.5px;
+  line-height: 1.55;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: 1.12;
+  margin: 0;
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+a {
+  color: var(--red-dark);
+}
+
+::selection {
+  background: var(--red);
+  color: var(--paper);
+}
+
+:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
+}
+
+/* Boutons : rectangles, capitales mono, inversion franche au survol */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 46px;
+  padding: 0.65em 1.3em;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.12s linear, color 0.12s linear;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--paper);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--pine);
+  border-color: var(--pine);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--ink);
+}
+
+.btn-outline:hover:not(:disabled) {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.btn-danger {
+  background: var(--red);
+  border-color: var(--red);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--red-dark);
+  border-color: var(--red-dark);
+}
+
+.btn-danger-outline {
+  background: transparent;
+  border-color: var(--red);
+  color: var(--red-dark);
+}
+
+.btn-danger-outline:hover:not(:disabled) {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--paper);
+}
+
+.btn-light {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--pine);
+}
+
+.btn-light:hover:not(:disabled) {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--paper);
+}
+
+.btn-large {
+  min-height: 54px;
+  padding: 0.8em 1.8em;
+  font-size: 0.9rem;
+}
+
+.btn-small {
+  min-height: 42px;
+  padding: 0.45em 1em;
+  font-size: 0.75rem;
+}
+
+/* Tampon de statut */
+
+.stamp {
+  display: inline-block;
+  flex: none;
+  padding: 0.32em 0.7em 0.26em;
+  border: 2px solid var(--red);
+  border-radius: 2px;
+  color: var(--red-dark);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+  box-shadow: inset 0 0 0 1px var(--paper);
+}
+
+.stamp-green {
+  border-color: var(--pine-soft);
+  color: var(--pine-soft);
+  transform: rotate(-3deg);
+}
+
+/* Motifs de Noël dessinés : guirlande, sapin, neige.
+   Trait fin, couleurs plates, rien qui ressemble à un clipart. */
+
+.garland {
+  display: flex;
+  overflow: hidden;
+  pointer-events: none;
+  color: rgba(28, 43, 33, 0.72);
+}
+
+.garland-segment {
+  flex: 0 0 auto;
+  width: 148px;
+  height: 54px;
+}
+
+.garland-wire,
+.garland-drop {
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.garland-drop {
+  stroke-width: 1.3;
+}
+
+.garland-socket {
+  fill: currentColor;
+}
+
+.bulb-red {
+  fill: var(--red);
+}
+
+.bulb-ochre {
+  fill: #d9a441;
+}
+
+.bulb-cream {
+  fill: var(--paper);
+}
+
+.garland .bulb-red,
+.garland .bulb-ochre,
+.garland .bulb-cream {
+  stroke: rgba(28, 43, 33, 0.45);
+  stroke-width: 1;
+}
+
+.bulb-glint {
+  fill: rgba(250, 246, 236, 0.85);
+}
+
+.garland-bulb {
+  animation: bulb-twinkle 4.8s ease-in-out infinite;
+}
+
+@keyframes bulb-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.58;
+  }
+}
+
+/* Sur fond vert pin, le fil passe en crème */
+.garland-poster,
+.garland-poster-foot,
+.garland-fold {
+  color: rgba(244, 239, 227, 0.66);
+}
+
+.garland-poster .bulb-red,
+.garland-poster .bulb-ochre,
+.garland-poster .bulb-cream,
+.garland-poster-foot .bulb-red,
+.garland-poster-foot .bulb-ochre,
+.garland-poster-foot .bulb-cream,
+.garland-fold .bulb-red,
+.garland-fold .bulb-ochre,
+.garland-fold .bulb-cream {
+  stroke: rgba(20, 38, 26, 0.55);
+}
+
+.garland-poster {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  right: 0;
+  z-index: 2;
+}
+
+.garland-poster .garland-segment {
+  width: 158px;
+  height: 57px;
+}
+
+.garland-poster-foot {
+  margin: 0 -0.4rem 0.2rem;
+  opacity: 0.92;
+}
+
+.garland-poster-foot .garland-segment {
+  width: 132px;
+  height: 48px;
+}
+
+/* En haut des feuilles intérieures, dans le double filet */
+.garland-sheet {
+  margin: -0.9rem -0.5rem 1.15rem;
+}
+
+.garland-sheet .garland-segment {
+  width: 136px;
+  height: 49px;
+}
+
+.garland-fold {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+}
+
+.garland-fold .garland-segment {
+  width: 140px;
+  height: 51px;
+}
+
+/* Sapin linogravure */
+
+.pine-tree {
+  display: block;
+  height: auto;
+}
+
+.pine-body {
+  fill: #26503a;
+}
+
+.pine-hatch {
+  stroke: rgba(244, 239, 227, 0.55);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.pine-garland {
+  stroke: #d9a441;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 8;
+  opacity: 0.9;
+}
+
+.pine-star {
+  fill: #d9a441;
+}
+
+.pine-star-center {
+  fill: var(--red);
+}
+
+.pine-snow {
+  fill: rgba(244, 239, 227, 0.85);
+}
+
+.pine-bauble-string {
+  stroke: rgba(244, 239, 227, 0.55);
+  stroke-width: 1.2;
+}
+
+.pine-tree .bulb-red,
+.pine-tree .bulb-ochre,
+.pine-tree .bulb-cream {
+  stroke: rgba(20, 38, 26, 0.5);
+  stroke-width: 1;
+}
+
+.pine-trunk {
+  fill: #7a4a22;
+}
+
+.pine-ground {
+  stroke: rgba(244, 239, 227, 0.75);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.pine-ground-faint {
+  stroke-opacity: 0.4;
+  stroke-width: 2;
+}
+
+/* Neige animée, uniquement sur les fonds vert pin */
+
+.snow-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Accueil : affiche + panneau formulaire */
+
+.home {
+  display: grid;
+  grid-template-columns: minmax(340px, 44%) 1fr;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.poster {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2.5rem;
+  padding: clamp(3.4rem, 6vw, 4.6rem) clamp(1.4rem, 4vw, 3.2rem) clamp(1.4rem, 4vw, 3.2rem);
+  background-color: var(--pine);
+  background-image: var(--star-pattern);
+  background-size: 56px 56px;
+  color: var(--paper);
+  border-right: 2px solid var(--ink);
+}
+
+.poster::after {
+  content: '';
+  position: absolute;
+  inset: 14px;
+  border: 1px solid rgba(244, 239, 227, 0.45);
+  pointer-events: none;
+}
+
+.poster-top,
+.poster-bottom {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.poster-top {
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid rgba(244, 239, 227, 0.45);
+}
+
+.poster-bottom {
+  justify-content: flex-start;
+  padding-top: 0.9rem;
+  border-top: 3px double rgba(244, 239, 227, 0.6);
+  line-height: 1.7;
+}
+
+.poster-middle {
+  position: relative;
+  z-index: 3;
+}
+
+.poster-scene {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.6rem;
+}
+
+.poster-pine {
+  flex: none;
+  width: clamp(138px, 15vw, 205px);
+  margin-bottom: -0.4rem;
+}
+
+.poster-foot {
+  position: relative;
+  z-index: 3;
+}
+
+.poster-title {
+  font-size: clamp(4.2rem, 9.5vw, 8.5rem);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+}
+
+.poster-title em {
+  font-style: italic;
+  font-weight: 600;
+  color: #d9a441;
+}
+
+.poster-text {
+  max-width: 34ch;
+  margin: 1.8rem 0 0;
+  font-size: 1.12rem;
+  line-height: 1.6;
+  color: #e6ddc6;
+}
+
+.home-panel {
+  padding: clamp(1.6rem, 5vw, 4rem);
+  align-self: center;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.home-panel-head {
+  margin-bottom: 2rem;
+}
+
+.home-panel-head .stamp {
+  margin-bottom: 1.1rem;
+}
+
+.panel-title {
+  font-size: clamp(2rem, 4.5vw, 2.9rem);
+  margin-bottom: 0.5rem;
+}
+
+.home-panel-head p {
+  max-width: 52ch;
+}
+
+.panel-note {
+  margin-top: 1.4rem;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.link-section {
+  padding: 1.6rem 0;
+  border-top: 1px solid var(--ink);
+}
+
+.link-section:last-of-type {
+  border-bottom: 1px solid var(--ink);
+}
+
+.section-number {
+  display: inline-block;
+  margin-right: 0.45em;
+  color: var(--red);
+  font-style: italic;
+}
+
+/* Coquille des autres pages */
+
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.site-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem clamp(1.1rem, 4vw, 2.6rem);
+  border-bottom: 2px solid var(--ink);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.brand-star {
+  width: 22px;
+  height: 22px;
+  color: var(--red);
+}
+
+.brand-name {
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.brand-name em {
+  font-style: italic;
+  font-weight: 600;
+}
+
+.header-note {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.container {
+  flex: 1;
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: clamp(1.2rem, 4vw, 2.8rem) clamp(0.9rem, 3vw, 1.6rem) 3rem;
+}
+
+.site-footer {
+  padding: 1rem clamp(1.1rem, 4vw, 2.6rem);
+  border-top: 1px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+/* Feuille à double filet, comme une carte de vœux */
+
+.sheet {
+  position: relative;
+  background: var(--paper-white);
+  border: 2px solid var(--ink);
+  box-shadow: 7px 7px 0 var(--paper-deep);
+  padding: clamp(1.6rem, 5vw, 3.2rem);
+}
+
+.sheet::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid var(--ink);
+  pointer-events: none;
+}
+
+.sheet > * {
+  position: relative;
+}
+
+.sheet-section {
+  padding: 1.9rem 0 0.4rem;
+  margin-top: 1.9rem;
+  border-top: 1px solid var(--ink);
+}
+
+.sheet-error {
+  margin-top: 1.5rem;
+}
+
+/* En-tête d'événement */
+
+.event-heading-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.2rem;
+}
+
+.context-line {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.event-title {
+  margin-top: 0.7rem;
+  font-size: clamp(2.3rem, 6.5vw, 4rem);
+  font-weight: 700;
+  line-height: 1.02;
+  max-width: 16ch;
+}
+
+.event-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 2.6rem;
+  margin: 1.3rem 0 0;
+  padding: 0;
+}
+
+.event-meta div {
+  display: flex;
+  gap: 0.7em;
+  align-items: baseline;
+}
+
+.event-meta dt {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.event-meta dd {
+  margin: 0;
+  font-style: italic;
+  font-size: 1.08rem;
+}
+
+.event-message {
+  margin: 1.3rem 0 0;
+  padding-left: 1rem;
+  border-left: 3px solid var(--red);
+  font-style: italic;
+  font-size: 1.12rem;
+  max-width: 54ch;
+}
+
+.countdown {
+  margin: 1.3rem 0 0;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.03em;
+}
+
+/* Sections, formulaires */
+
+.section-title {
+  font-size: 1.65rem;
+  margin-bottom: 0.7rem;
+}
+
+.section-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.count-mono {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--red-dark);
+  white-space: nowrap;
+}
+
+.section-note,
+.empty-note {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.form-intro {
+  margin: -0.4rem 0 0;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.field-label {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.field-hint {
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  padding: 0.72em 0.8em;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  background: var(--paper-white);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+.home-panel .field input,
+.home-panel .field textarea {
+  background: transparent;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: #8a8a76;
+  font-style: italic;
+}
+
+.field input:focus,
+.field textarea:focus {
+  outline: 2px solid var(--red);
+  outline-offset: 0;
+  border-color: var(--red-dark);
+}
+
+.form .btn {
+  align-self: flex-start;
+}
+
+/* Choix du mode d'anonymat et case individuelle */
+
+.choice-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.choice-group legend {
+  margin-bottom: 0.7rem;
+}
+
+.choice-option,
+.checkbox-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  min-height: 44px;
+  padding: 0.85rem 1rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.choice-option input,
+.checkbox-option input {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  margin: 0.12rem 0 0;
+  accent-color: var(--pine-soft);
+  cursor: pointer;
+}
+
+.choice-option span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.choice-option strong {
+  font-size: 1.08rem;
+  line-height: 1.25;
+}
+
+.choice-option small {
+  color: var(--muted);
+  font-size: 0.98rem;
+  line-height: 1.4;
+}
+
+.choice-option.is-selected {
+  background: var(--paper);
+  box-shadow: 4px 4px 0 var(--paper-deep);
+}
+
+.choice-option:has(input:focus-visible),
+.checkbox-option:has(input:focus-visible) {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+.checkbox-option {
+  align-items: center;
+  line-height: 1.4;
+}
+
+.anonymity-setting {
+  margin-top: 1rem;
+}
+
+.privacy-notice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.4rem 1.2rem;
+  align-items: baseline;
+  margin-top: 1.4rem;
+  padding: 0.9rem 1rem;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+}
+
+.privacy-notice-label {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--red-dark);
+}
+
+.privacy-notice p {
+  margin: 0;
+}
+
+.form-error {
+  margin: 0;
+  padding: 0.8em 1em;
+  border: 1.5px solid var(--red);
+  border-left-width: 6px;
+  background: #f7e8dd;
+  color: var(--red-dark);
+  font-weight: 600;
+}
+
+.notice-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.2rem;
+}
+
+.notice .btn {
+  margin-top: 0.4rem;
+}
+
+/* Boîte de lien */
+
+.link-box {
+  margin: 1.1rem 0;
+  padding: 1rem 1.1rem;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+}
+
+.link-box-warning {
+  border-color: var(--red);
+  border-width: 2px;
+}
+
+.link-box-label {
+  display: block;
+  margin-bottom: 0.45rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.link-box-url {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  line-height: 1.6;
+  word-break: break-all;
+  user-select: all;
+}
+
+.link-box-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+}
+
+.link-box-warning-text {
+  margin: 0.9rem 0 0;
+  color: var(--red-dark);
+  font-weight: 600;
+}
+
+/* Registre des inscrits */
+
+.register {
+  list-style: none;
+  margin: 0.6rem 0 0.8rem;
+  padding: 0;
+}
+
+.register-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  padding: 0.62rem 0;
+  border-bottom: 1px solid var(--paper-deep);
+}
+
+.register-row:last-child {
+  border-bottom: none;
+}
+
+.register-number {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--red-dark);
+}
+
+.register-name {
+  font-size: 1.14rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.register-dots {
+  flex: 1;
+  min-width: 1.5rem;
+  border-bottom: 2px dotted #b9ac8c;
+  transform: translateY(-4px);
+}
+
+/* Pli du destinataire */
+
+.fold {
+  margin-top: 1.1rem;
+  overflow: hidden;
+  background-color: var(--pine);
+  background-image: var(--star-pattern);
+  background-size: 56px 56px;
+  color: var(--paper);
+  border: 2px solid var(--ink);
+  padding: clamp(3.6rem, 7vw, 4.4rem) clamp(1.8rem, 5vw, 3rem) clamp(1.8rem, 5vw, 3rem);
+  position: relative;
+}
+
+.fold-pine {
+  position: absolute;
+  right: clamp(0.6rem, 3vw, 1.8rem);
+  bottom: 0;
+  z-index: 1;
+  width: clamp(84px, 14vw, 128px);
+  opacity: 0.96;
+}
+
+.fold::after {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 1px solid rgba(244, 239, 227, 0.45);
+  pointer-events: none;
+}
+
+.fold-closed,
+.fold-open {
+  position: relative;
+  z-index: 3;
+  max-width: calc(100% - 118px);
+}
+
+.fold-star {
+  width: 34px;
+  height: 34px;
+  color: #d9a441;
+  margin-bottom: 1.4rem;
+}
+
+.fold-for {
+  margin: 0;
+  font-style: italic;
+  font-size: 1.3rem;
+  color: #e6ddc6;
+}
+
+.fold-hidden {
+  margin: 0.2rem 0 1.2rem;
+  font-size: clamp(2.2rem, 6vw, 3.4rem);
+  letter-spacing: 0.18em;
+  color: rgba(244, 239, 227, 0.75);
+}
+
+.fold-note {
+  max-width: 46ch;
+  color: #e6ddc6;
+}
+
+.receiver-name {
+  margin: 0.1rem 0 1.4rem;
+  font-size: clamp(2.6rem, 8vw, 4.6rem);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.receiver-wish {
+  max-width: 52ch;
+  padding: 1rem 1.2rem;
+  border: 1px solid rgba(244, 239, 227, 0.55);
+  margin-bottom: 1.2rem;
+}
+
+.receiver-wish-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #d9a441;
+}
+
+.receiver-wish p {
+  margin: 0;
+  font-style: italic;
+  font-size: 1.15rem;
+}
+
+.fold-budget {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+  color: #e6ddc6;
+}
+
+/* Administration : décompte, segments, tableau papier */
+
+.tally {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin: 0.4rem 0 0.9rem;
+}
+
+.tally-count {
+  font-family: var(--mono);
+  font-size: 2.6rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.tally-separator {
+  color: var(--red);
+  margin: 0 0.12em;
+}
+
+.tally-label {
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+.segments {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 1rem;
+}
+
+.segment {
+  flex: 1;
+  height: 16px;
+  border: 1.5px solid var(--ink);
+  background: transparent;
+}
+
+.segment.is-filled {
+  background: var(--pine-soft);
+}
+
+.state-line {
+  font-family: var(--mono);
+  font-size: 0.9rem;
+}
+
+.admin-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 1rem;
+}
+
+.admin-controls .section-note {
+  margin: 0;
+  flex-basis: 100%;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.4rem 0 0.8rem;
+}
+
+.admin-table th {
+  padding: 0.5rem 0.6rem 0.5rem 0;
+  border-bottom: 2px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--muted);
+}
+
+.admin-table td {
+  padding: 0.75rem 0.6rem 0.75rem 0;
+  border-bottom: 1px solid var(--paper-deep);
+  vertical-align: middle;
+}
+
+.admin-table .col-number {
+  width: 3.2rem;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--red-dark);
+}
+
+.admin-table .col-actions {
+  text-align: right;
+  white-space: nowrap;
+  padding-right: 0;
+}
+
+.admin-name {
+  display: block;
+  font-size: 1.12rem;
+  line-height: 1.3;
+}
+
+.check-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.3rem 0.2rem;
+  border: none;
+  background: none;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.check-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border: 2px solid var(--ink);
+  background: var(--paper-white);
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--red-dark);
+}
+
+.check-toggle:hover .check-box {
+  border-color: var(--red);
+}
+
+.check-box.is-checked {
+  background: var(--paper-deep);
+}
+
+.text-action {
+  min-height: 44px;
+  padding: 0.3rem 0.35rem;
+  border: none;
+  background: none;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.text-action:hover:not(:disabled) {
+  color: var(--red-dark);
+}
+
+.text-action-danger {
+  color: var(--red-dark);
+}
+
+.text-action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Tableau de suivi des remises : échéance, relances, filtres */
+
+.deadline-line {
+  margin: 0 0 0.6rem;
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+}
+
+.reminder-box {
+  margin: 1.2rem 0;
+  padding: 1.1rem 1.2rem;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+}
+
+.reminder-intro {
+  margin: 0 0 0.8rem;
+  max-width: 62ch;
+}
+
+.reminder-preview {
+  margin: 0 0 1rem;
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 3px solid var(--red);
+  font-style: italic;
+  max-width: 62ch;
+}
+
+.reminder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.all-given-note {
+  margin: 1rem 0;
+  font-style: italic;
+  color: var(--pine-soft);
+}
+
+.tracking-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1.2rem 0 0.6rem;
+}
+
+.filter-btn {
+  min-height: 44px;
+  padding: 0.45em 1em;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.filter-btn:hover {
+  border-color: var(--red);
+  color: var(--red-dark);
+}
+
+.filter-btn.is-active {
+  background: var(--ink);
+  color: var(--paper-white);
+}
+
+.admin-table .col-date {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.admin-table .col-receiver {
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+
+.admin-table .col-receiver-head {
+  white-space: nowrap;
+}
+
+.tracking-table.has-assignments .col-receiver {
+  width: 7.4rem;
+}
+
+.tracking-table.has-assignments .col-gift {
+  width: 9.2rem;
+}
+
+.tracking-table .col-gift {
+  width: 10.5rem;
+  white-space: nowrap;
+}
+
+.tracking-table .col-date {
+  width: 7.6rem;
+}
+
+.tracking-table .col-actions {
+  width: 11rem;
+}
+
+.admin-table .col-actions .text-action {
+  display: block;
+  margin-left: auto;
+  text-align: right;
+}
+
+/* Modale de confirmation */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.1rem;
+  background: rgba(20, 38, 26, 0.62);
+}
+
+.modal {
+  width: 100%;
+  max-width: 520px;
+  background: var(--paper-white);
+  border: 2px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
+  padding: 1.9rem;
+}
+
+.modal-title {
+  font-size: 1.7rem;
+  margin-bottom: 0.8rem;
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.7rem;
+  margin-top: 1.5rem;
+}
+
+/* États chargement / erreur */
+
+.state-star {
+  width: 30px;
+  height: 30px;
+  color: var(--red);
+  margin-bottom: 1rem;
+}
+
+.state-mono {
+  font-family: var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+}
+
+.state-title {
+  font-size: clamp(1.9rem, 5vw, 2.6rem);
+  margin: 1.2rem 0 0.7rem;
+}
+
+.state-sheet .btn {
+  margin-top: 0.8rem;
+}
+
+/* Mobile */
+
+@media (max-width: 860px) {
+  .home {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .poster {
+    border-right: none;
+    border-bottom: 2px solid var(--ink);
+    gap: 1.4rem;
+    padding: 3.6rem 1.4rem 1.7rem;
+  }
+
+  .garland-poster .garland-segment {
+    width: 128px;
+    height: 46px;
+  }
+
+  .garland-poster-foot {
+    display: none;
+  }
+
+  .poster-scene {
+    gap: 1rem;
+  }
+
+  .poster-pine {
+    width: 104px;
+  }
+
+  .poster::after {
+    inset: 8px;
+  }
+
+  .poster-title {
+    font-size: clamp(3rem, 15vw, 4.2rem);
+  }
+
+  .poster-title br {
+    display: none;
+  }
+
+  .poster-title em::before {
+    content: ' ';
+  }
+
+  .poster-text {
+    margin-top: 0.9rem;
+    font-size: 1.02rem;
+    max-width: 46ch;
+  }
+
+  .poster-bottom {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+  }
+
+  .home-panel {
+    align-self: start;
+    padding: 1.8rem 1.3rem 2.6rem;
+  }
+}
+
+@media (max-width: 560px) {
+  body {
+    font-size: 16.5px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sheet {
+    padding: 1.5rem 1.25rem;
+    box-shadow: 5px 5px 0 var(--paper-deep);
+  }
+
+  .sheet::before {
+    inset: 5px;
+  }
+
+  .garland-sheet {
+    margin: -0.7rem -0.35rem 1rem;
+  }
+
+  .garland-sheet .garland-segment {
+    width: 118px;
+    height: 43px;
+  }
+
+  .fold {
+    padding: 3.4rem 1.35rem 1.6rem;
+  }
+
+  .fold-pine {
+    width: 72px;
+    right: 0.4rem;
+    opacity: 0.9;
+  }
+
+  .fold-closed,
+  .fold-open {
+    max-width: calc(100% - 62px);
+  }
+
+  .garland-fold .garland-segment {
+    width: 122px;
+    height: 44px;
+  }
+
+  .header-note {
+    display: none;
+  }
+
+  .event-heading-top {
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .notice-head {
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  /* Tableau admin en lignes empilées : nom sur une ligne,
+     statut et actions sur la suivante. */
+  .admin-table thead {
+    display: none;
+  }
+
+  .admin-table,
+  .admin-table tbody {
+    display: block;
+  }
+
+  .admin-table tr {
+    display: grid;
+    grid-template-columns: 2.4rem 1fr auto;
+    grid-template-areas:
+      'number participant participant'
+      'number gift actions';
+    column-gap: 0.6rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--paper-deep);
+  }
+
+  .admin-table td {
+    display: block;
+    padding: 0;
+    border-bottom: none;
+  }
+
+  .admin-table .col-number {
+    grid-area: number;
+    width: auto;
+    padding-top: 0.25rem;
+  }
+
+  .admin-table .col-participant {
+    grid-area: participant;
+  }
+
+  .admin-table .col-gift {
+    grid-area: gift;
+  }
+
+  .admin-table .col-actions {
+    grid-area: actions;
+    align-self: center;
+    white-space: normal;
+  }
+
+  .text-action {
+    display: block;
+    margin-left: auto;
+    padding: 0.15rem 0;
+    min-height: 42px;
+    text-align: right;
+  }
+
+  .check-toggle {
+    font-size: 0.76rem;
+    gap: 0.5rem;
+    white-space: nowrap;
+  }
+
+  .tally-count {
+    font-size: 2.1rem;
+  }
+
+  /* Tableau de suivi en mobile : statut, dates et actions empilés,
+     chaque date porte son libellé. */
+  .tracking-table tr {
+    grid-template-areas:
+      'number participant participant'
+      'number gift gift'
+      'number given reminded'
+      'number actions actions';
+    row-gap: 0.35rem;
+  }
+
+  .tracking-table .col-given-at {
+    grid-area: given;
+  }
+
+  .tracking-table .col-reminded-at {
+    grid-area: reminded;
+  }
+
+  .tracking-table .col-date::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .tracking-table .col-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1rem;
+  }
+
+  .tracking-table .col-actions .text-action {
+    margin-left: 0;
+    text-align: left;
+  }
+
+  .admin-table .col-receiver {
+    grid-area: receiver;
+  }
+
+  .admin-table .col-receiver::before {
+    content: attr(data-label) ' : ';
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .tracking-table.has-assignments tr {
+    grid-template-areas:
+      'number participant participant'
+      'number receiver receiver'
+      'number gift gift'
+      'number given reminded'
+      'number actions actions';
+  }
+
+  .participants-table.has-assignments tr {
+    grid-template-areas:
+      'number participant participant'
+      'number receiver actions';
+  }
+
+  .privacy-notice {
+    grid-template-columns: 1fr;
+  }
+
+  .reminder-actions .btn {
+    flex: 1 1 100%;
+  }
+
+  .tracking-filters .filter-btn {
+    flex: 1 1 30%;
+    padding: 0.45em 0.4em;
+    font-size: 0.72rem;
+  }
+
+  .tracking-table .col-gift,
+  .tracking-table .col-date,
+  .tracking-table .col-actions {
+    width: auto;
+  }
+
+  .form .btn,
+  .notice .btn {
+    width: 100%;
+  }
+
+  .admin-controls .btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

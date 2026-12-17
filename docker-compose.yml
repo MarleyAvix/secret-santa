@@ -1,0 +1,15 @@
+services:
+  secret-santa:
+    build: .
+    container_name: secret-santa
+    restart: unless-stopped
+    environment:
+      PORT: "3000"
+      DATABASE_PATH: /app/data/secret-santa.db
+    ports:
+      - "3000:3000"
+    volumes:
+      - secret-santa-data:/app/data
+
+volumes:
+  secret-santa-data:
