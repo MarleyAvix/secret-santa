@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360">
+  <rect width="1200" height="360" fill="#16281d"/>
+  <rect x="14" y="14" width="1172" height="332" fill="none" stroke="#e8dcc0" stroke-width="1.5"/>
+  <rect x="22" y="22" width="1156" height="316" fill="none" stroke="#e8dcc0" stroke-width="0.75" opacity="0.6"/>
+  <!-- neige imprimée -->
+  <g fill="#f3ecd9">
+    <circle cx="90" cy="120" r="2.2" opacity=".7"/><circle cx="180" cy="210" r="1.8" opacity=".5"/>
+    <circle cx="260" cy="90" r="2" opacity=".6"/><circle cx="340" cy="280" r="2.2" opacity=".5"/>
+    <circle cx="430" cy="140" r="1.6" opacity=".6"/><circle cx="520" cy="300" r="2" opacity=".45"/>
+    <circle cx="610" cy="80" r="1.8" opacity=".55"/><circle cx="700" cy="250" r="2.2" opacity=".5"/>
+    <circle cx="790" cy="120" r="1.6" opacity=".6"/><circle cx="880" cy="290" r="2" opacity=".45"/>
+    <circle cx="960" cy="95" r="2.2" opacity=".6"/><circle cx="1050" cy="220" r="1.8" opacity=".5"/>
+    <circle cx="1120" cy="140" r="2" opacity=".65"/><circle cx="140" cy="310" r="1.8" opacity=".45"/>
+    <circle cx="1010" cy="315" r="1.8" opacity=".5"/><circle cx="660" cy="180" r="1.5" opacity=".4"/>
+  </g>
+  <!-- guirlande -->
+  <path d="M22 30 Q 170 92 320 34 Q 470 92 620 34 Q 770 92 920 34 Q 1060 88 1178 36" fill="none" stroke="#0d1a12" stroke-width="2.5"/>
+  <g stroke="#0d1a12" stroke-width="1.5">
+    <line x1="95" y1="52" x2="95" y2="64"/><circle cx="95" cy="72" r="8" fill="#b3402e"/>
+    <line x1="175" y1="64" x2="175" y2="76"/><circle cx="175" cy="84" r="8" fill="#d9a441"/>
+    <line x1="255" y1="55" x2="255" y2="67"/><circle cx="255" cy="75" r="8" fill="#f3ecd9"/>
+    <line x1="395" y1="54" x2="395" y2="66"/><circle cx="395" cy="74" r="8" fill="#d9a441"/>
+    <line x1="475" y1="65" x2="475" y2="77"/><circle cx="475" cy="85" r="8" fill="#b3402e"/>
+    <line x1="550" y1="53" x2="550" y2="65"/><circle cx="550" cy="73" r="8" fill="#f3ecd9"/>
+    <line x1="695" y1="54" x2="695" y2="66"/><circle cx="695" cy="74" r="8" fill="#b3402e"/>
+    <line x1="775" y1="65" x2="775" y2="77"/><circle cx="775" cy="85" r="8" fill="#d9a441"/>
+    <line x1="850" y1="53" x2="850" y2="65"/><circle cx="850" cy="73" r="8" fill="#f3ecd9"/>
+    <line x1="990" y1="55" x2="990" y2="67"/><circle cx="990" cy="75" r="8" fill="#d9a441"/>
+    <line x1="1070" y1="63" x2="1070" y2="75"/><circle cx="1070" cy="83" r="8" fill="#b3402e"/>
+  </g>
+  <!-- sapin linogravure, simplifié -->
+  <g transform="translate(1015,150)">
+    <path d="M60 0 L78 34 L68 34 L92 72 L80 72 L108 116 L96 116 L124 162 L-4 162 L24 116 L12 116 L40 72 L28 72 L52 34 L42 34 Z" fill="#1f3d2a" stroke="#e8dcc0" stroke-width="1.5"/>
+    <path d="M60 -16 L64 -6 L74 -6 L66 1 L69 11 L60 5 L51 11 L54 1 L46 -6 L56 -6 Z" fill="#d9a441"/>
+    <circle cx="48" cy="86" r="5" fill="#b3402e"/><circle cx="76" cy="104" r="5" fill="#d9a441"/>
+    <circle cx="58" cy="132" r="5" fill="#f3ecd9"/><circle cx="88" cy="140" r="5" fill="#b3402e"/>
+    <rect x="52" y="162" width="16" height="16" fill="#6b4a2f"/>
+    <path d="M-16 186 Q 60 174 136 186" fill="none" stroke="#f3ecd9" stroke-width="2.5"/>
+  </g>
+  <text x="70" y="205" font-family="Georgia, 'Times New Roman', serif" font-size="96" font-weight="bold" fill="#f3ecd9">Secret <tspan font-style="italic" fill="#d9a441">Santa</tspan></text>
+  <text x="74" y="258" font-family="Georgia, 'Times New Roman', serif" font-size="27" fill="#e8dcc0">Un lien pour s'inscrire, un tirage au sort,</text>
+  <text x="74" y="296" font-family="Georgia, 'Times New Roman', serif" font-size="27" fill="#e8dcc0">chacun sait à qui offrir son cadeau.</text>
+  <text x="74" y="332" font-family="'Courier New', monospace" font-size="17" letter-spacing="3" fill="#b9c4ae">SANS COMPTE · SANS E-MAIL · NOM ET PRÉNOM</text>
+</svg>
